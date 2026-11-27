@@ -2,6 +2,8 @@
 
 Rule-based phishing detector with seven dashboards in one terminal-green theme. Only the JDK is needed.
 
+**Live demo:** https://renewed-stillness-production-99af8ca8.up.railway.app/ (deployed on [Railway](https://railway.com));
+
 
 ## Team Ambit Nexus - PIEAS University
 | Member | Role |
@@ -9,18 +11,40 @@ Rule-based phishing detector with seven dashboards in one terminal-green theme. 
 | Maham Tanveer Malik | Team Lead. Coordinated the project and the team |
 | Ayesha Sadaf | Web Designer and developer. Designed the entire website (UI and layout) |
 | Imbisat Fatima | Presentation & Design |
-| Tehreem Fatima | PowerPoint and video editing & Design |
+| Tehreem Fatima | PowerPoint, video editing, Design & Reserach |
 | Basma | PowerPoint and video editing & Design |
 
 The design was discussed with the whole team.
 Institution: PIEAS (Pakistan Institute of Engineering and Applied Sciences) University.
 
-## Run
+## Run locally
 1. Install JDK 17 or newer (`javac -version`).
 2. Windows: double-click `run.bat`  |  Linux/macOS: `./run.sh`
 3. Open http://localhost:8081.
 
 Your old `data/history.tsv` is upgraded automatically on first start (a copy of the new format replaces it).
+
+## Deploy on Railway
+PhishGuard is deployed on Railway from this GitHub repository. There is no Maven or Gradle file, so the build is described by the `Dockerfile` in the repo root (JDK 21: it compiles `src/*.java` and runs `Main`).
+
+1. Push the project to GitHub. The `Dockerfile` must be in the repo root, next to `src/` and `web/`.
+2. On [railway.com](https://railway.com): **New Project -> Deploy from GitHub repo** and pick this repository. Railway detects the `Dockerfile` and builds it.
+3. Open the service: **Variables**, then add the settings you need (table below). Never commit them to GitHub.
+4. **Settings -> Networking -> Generate Domain** to get the public link.
+5. Open the link. If the first load shows `403`, redeploy once so `RAILWAY_PUBLIC_DOMAIN` is picked up.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `PORT` | No | Set by Railway automatically; the server reads it and binds to `0.0.0.0` when it is set |
+| `RAILWAY_PUBLIC_DOMAIN` | No | Set by Railway once a domain is generated; added to the allowed hosts |
+| `ALLOWED_HOSTS` | No | Extra allowed hosts, comma-separated (for example a custom domain) |
+| `SB_KEY` | No | Google Safe Browsing key; the extra rule is off without it |
+| `DB_URL`, `DB_USER`, `DB_PASS` | No | MySQL connection; without `DB_URL` the app stores history in a file |
+
+Notes for the deployed version:
+- Without MySQL, scan history is stored in `data/history.tsv` inside the container and is **reset on every redeploy**. For persistence attach a Railway Volume mounted at `/app/data`, or use MySQL.
+- On Railway's free trial the service can stop when the trial credit or 30 days run out. Open the link before a demo to make sure it is awake.
+- The host check (DNS-rebinding protection) still rejects any `Host` header that is not `localhost`, `127.0.0.1` or an allowed host above.
 
 ## Pages (`web/`)
 | Page | What it shows |
@@ -56,7 +80,7 @@ Your old `data/history.tsv` is upgraded automatically on first start (a copy of 
 `GET /api/alerts` - `POST /api/alerts/next` - `POST /api/alerts/{id}/status` - `GET /api/domains`
 `GET|POST|DELETE /api/blocklist` - `GET /api/blocklist/check?host=` - `POST|DELETE /api/domains/safe`
 `POST /api/seed?n=36` - `GET /api/health`
-Every non-GET request must send the header `X-PG: 1` (blocks cross-site requests). The server only answers `localhost`.
+Every non-GET request must send the header `X-PG: 1` (blocks cross-site requests). The server only answers `localhost` and, when deployed, the host set by `RAILWAY_PUBLIC_DOMAIN` / `ALLOWED_HOSTS`.
 
 ## Notes
 - Threat-map locations are **simulated** from the domain ending (no GeoIP database).
@@ -89,4 +113,4 @@ Real check: with your key set, scan Google's official test URL `http://testsafeb
 ## Keeping secrets out of GitHub
 - `DB_PASS`, `SB_KEY` and the other settings are read from environment variables only (`Main.java`, `SafeBrowsing.java`).
 - `run.bat` / `run.sh` load them from a private `env.bat` / `.env`. Copy `env.bat.example` or `.env.example`, fill it in, and never commit it (both are in `.gitignore`).
-- `data/` (scan history) and the MySQL jar are git-ignored too. Download `mysql-connector-j-*.jar` into `lib/`.
+- `data/` (scan history) and the MySQL jar are git-ignored too. Download `mysql-connector-j-*.jar` into `lib/`.r-j-*.jar` into `lib/`.
