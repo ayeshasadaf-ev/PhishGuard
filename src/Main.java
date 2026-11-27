@@ -44,8 +44,9 @@ public class Main {
 
         System.out.println("History storage: " + store.name());
         System.out.println("Google Safe Browsing: " + (safeBrowsing.enabled() ? "on" : "off (set SB_KEY to enable)"));
-        // Bind to localhost only: the app is not exposed to your network.
-        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        // Locally we bind to 127.0.0.1 only. On a host like Railway (PORT is set) we must bind to all interfaces.
+        String bindHost = System.getenv("PORT") != null ? "0.0.0.0" : "127.0.0.1";
+        HttpServer server = HttpServer.create(new InetSocketAddress(bindHost, port), 0);
         server.createContext("/api/", Main::handleApi);
         server.createContext("/", Main::handleStatic);
         server.setExecutor(Executors.newFixedThreadPool(8));
@@ -100,9 +101,22 @@ public class Main {
         return m;
     }
 
+    // Extra allowed hosts for deployment: Railway sets RAILWAY_PUBLIC_DOMAIN; ALLOWED_HOSTS is a comma-separated override.
+    private static final Set<String> ALLOWED_HOSTS = new HashSet<>();
+    static {
+        String pub = System.getenv("RAILWAY_PUBLIC_DOMAIN");
+        if (pub != null && !pub.isBlank()) ALLOWED_HOSTS.add(pub.trim().toLowerCase());
+        String extra = System.getenv("ALLOWED_HOSTS");
+        if (extra != null) for (String h : extra.split(",")) if (!h.isBlank()) ALLOWED_HOSTS.add(h.trim().toLowerCase());
+    }
+
     private static boolean hostOk(HttpExchange ex) {          // blocks DNS-rebinding attacks
         String h = ex.getRequestHeaders().getFirst("Host");
-        return h == null || h.startsWith("localhost") || h.startsWith("127.0.0.1");
+        if (h == null || h.startsWith("localhost") || h.startsWith("127.0.0.1")) return true;
+        String host = h.toLowerCase();
+        int colon = host.indexOf(':');
+        if (colon >= 0) host = host.substring(0, colon);
+        return ALLOWED_HOSTS.contains(host);
     }
 
     // ---------- static files ----------
