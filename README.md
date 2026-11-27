@@ -18,7 +18,7 @@ The design was discussed with the whole team.
 Institution: PIEAS (Pakistan Institute of Engineering and Applied Sciences) University.
 
 ## Run locally
-1. Install JDK 17 or newer (`javac -version`).
+1. Install JDK 21 or newer (`javac -version`).
 2. Windows: double-click `run.bat`  |  Linux/macOS: `./run.sh`
 3. Open http://localhost:8081.
 
