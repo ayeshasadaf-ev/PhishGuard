@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard - Scan History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/early.js" data-protected></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <main class="wrap">
+    <div>
+      <div class="title"><h1 class="pt">History</h1><span class="muted" id="total"></span><span class="grow"></span>
+        <div class="row-actions"><button class="btn" id="export">Export CSV</button><button class="btn red" id="clear">Clear history</button><a class="btn pri" href="scan.html">New scan</a></div></div>
+      <p class="sub">Your past scans</p>
+    </div>
+    <section class="panel">
+      <div class="toolbar" style="margin-bottom:14px">
+        <input id="q" type="search" placeholder="Search text or scan ID..." style="flex:1;min-width:220px" aria-label="Search scans">
+        <span id="pills" class="toolbar"></span>
+        <select id="when" aria-label="Time range"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option></select>
+      </div>
+      <div class="tscroll"><table class="tbl"><thead><tr><th>Status</th><th>Target</th><th class="sort" data-k="id">Date</th><th>Signals</th><th class="sort num" data-k="findings">Findings</th><th class="sort num" data-k="score">Risk</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="toolbar" style="justify-content:space-between;margin-top:14px"><span class="muted" id="range"></span><span class="toolbar"><button class="btn sm" id="prev">Prev</button><button class="btn sm" id="next">Next</button></span></div>
+    </section>
+  </main>
+  <script src="js/mock.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/history.js"></script>
+</body>
+</html>

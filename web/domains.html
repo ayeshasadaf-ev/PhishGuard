@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard - Domain Watch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/early.js" data-protected></script>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <main class="wrap">
+    <div>
+      <div class="title"><h1 class="pt">Domains</h1><span class="grow"></span>
+        <div class="row-actions"><button class="btn" id="export">Export CSV</button></div></div>
+      <p class="sub">Look-alikes, blocklist and allowlist</p>
+    </div>
+    <div class="cats" id="cats"></div>
+    <section class="panel">
+      <div class="toolbar" style="margin-bottom:14px">
+        <input id="q" type="search" placeholder="Search domain..." style="flex:1;min-width:200px" aria-label="Search domains">
+        <select id="tld" aria-label="TLD"><option value="">TLD: all</option></select>
+        <select id="action" aria-label="Action"><option value="">Action: all</option><option>Open</option><option>Blocked</option><option>Safe</option></select>
+        <select id="impact" aria-label="Impact"><option value="">Impact: all</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+      </div>
+      <div class="split">
+        <div class="tscroll"><table class="tbl"><thead><tr><th>Score</th><th>Title</th><th>Impact</th><th>First</th><th>Last</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <aside class="panel detail" id="detail" style="background:var(--field)"><div class="empty">Select a domain to see details.</div></aside>
+      </div>
+    </section>
+    <div class="grid g2">
+      <section class="panel"><div class="ph"><span>Block a domain</span></div>
+        <div class="toolbar"><input id="newdom" placeholder="evil-site.xyz or a full URL" style="flex:1" aria-label="Domain to block"><button class="btn pri" id="blockBtn">Block</button></div>
+        <div class="ph" style="margin-top:20px"><span>Check a host</span></div>
+        <div class="toolbar"><input id="host" placeholder="login.evil-site.xyz" style="flex:1" aria-label="Host to look up"><button class="btn" id="checkBtn">Check</button></div>
+        <div id="lookup" class="muted" style="margin-top:10px">Blocking a domain also blocks its subdomains.</div>
+        <div class="ph" style="margin-top:20px"><span>Allowlist</span></div><div id="safe"></div></section>
+      <section class="panel"><div class="ph"><span>Blocklist</span><span class="meta" id="bmeta"></span></div><div id="tlds" class="toolbar" style="margin-bottom:10px"></div><div class="tscroll" style="max-height:340px"><table class="tbl"><tbody id="blist"></tbody></table></div></section>
+    </div>
+  </main>
+  <script src="js/mock.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/domains.js"></script>
+</body>
+</html>

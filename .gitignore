@@ -1,0 +1,16 @@
+# secrets - never commit
+.env
+env.bat
+*.env
+# build output
+out/
+test-out/
+# local data (scan history, blocklists)
+data/*
+!data/.gitkeep
+# MySQL driver: download mysql-connector-j into lib/ yourself
+lib/*.jar
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

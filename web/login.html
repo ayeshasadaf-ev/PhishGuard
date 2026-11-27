@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard - Sign in</title>
+  <script src="js/early.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel authbox">
+      <a class="brand" href="index.html"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1 3 4.5v7c0 5.5 3.8 10.3 9 12.5 5.2-2.2 9-7 9-12.5v-7L12 1Z"/></svg><span>PhishGuard</span></a>
+      <h1 class="pt" id="ttl">Welcome back</h1>
+      <p class="sub" id="sub">Sign in to your account.</p>
+      <span class="seg" id="tabs"><button data-t="in" class="on">Sign in</button><button data-t="up">Create account</button></span>
+      <div class="fgrid">
+        <label id="nameRow" hidden>Name<input id="name" autocomplete="name" placeholder="Your name"></label>
+        <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+      </div>
+      <p class="err" id="error" role="alert" hidden></p>
+      <button class="btn pri big" id="go">Sign in</button>
+      <p class="hint">Accounts are stored in this browser only.</p>
+    </section>
+  </main>
+  <script src="js/auth.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
