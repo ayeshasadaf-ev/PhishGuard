@@ -1,6 +1,6 @@
 # PhishGuard - phishing detection console (plain Java, no frameworks)
 
-Rule-based phishing detector with seven dashboards in one terminal-green theme. Only the JDK is needed.
+Rule-based phishing detector with seven dashboards in light and dark theme woth blue as dark theme . JDK 21 is needed.
 
 **Live demo:** https://renewed-stillness-production-99af8ca8.up.railway.app/ (deployed on [Railway](https://railway.com));
 
@@ -113,4 +113,4 @@ Real check: with your key set, scan Google's official test URL `http://testsafeb
 ## Keeping secrets out of GitHub
 - `DB_PASS`, `SB_KEY` and the other settings are read from environment variables only (`Main.java`, `SafeBrowsing.java`).
 - `run.bat` / `run.sh` load them from a private `env.bat` / `.env`. Copy `env.bat.example` or `.env.example`, fill it in, and never commit it (both are in `.gitignore`).
-- `data/` (scan history) and the MySQL jar are git-ignored too. Download `mysql-connector-j-*.jar` into `lib/`.r-j-*.jar` into `lib/`.
+- `data/` (scan history) and the MySQL jar are git-ignored too. Download `mysql-connector-j-*.jar` into `lib/`.
