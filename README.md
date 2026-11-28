@@ -159,10 +159,10 @@ Good to know:
 
 | Member | Role |
 |---|---|
-| Maham Tanveer Malik | Team Lead. Coordinated the project and the team |
-| Ayesha Sadaf | Web designer and developer. Designed the entire website (UI and layout) |
-| Imbisat Fatima | Presentation and design |
-| Tehreem Fatima | PowerPoint, video editing, design and research |
-| Basma | PowerPoint, video editing and design |
+| Maham Tanveer Malik | Team Lead – Coordinated team activities and overall project progress. |
+| Ayesha Sadaf | Lead Web Developer, UI/UX Designer & Presenter – Designed and developed the complete website interface, managed deployment, handled GitHub repository integration, and will present the technical implementation. |
+| Imbisat Fatima | Project Presenter & Demo Video Editor – Edited the project demonstration video and will present the project to the judges. |
+| Tehreem Fatima | Project Analyst & Functional Tester – Reviewed website functionality, tested features, and identified potential issues. |
+| Basma | Presentation Designer – Prepared and designed the PowerPoint presentation |
 
 The design was discussed with the whole team. Institution: PIEAS (Pakistan Institute of Engineering and Applied Sciences), Islamabad.
