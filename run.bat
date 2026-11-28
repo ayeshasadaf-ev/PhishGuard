@@ -1,7 +1,7 @@
 @echo off
-REM Compile and run PhishGuard (Windows). Requires JDK 17+ on PATH.
+REM Compile and run PhishGuard (Windows). Requires JDK 21+ on PATH.
 if not exist out mkdir out
-javac -d out src\*.java
+javac --release 21 -d out src\*.java
 if errorlevel 1 (echo Compile failed & pause & exit /b 1)
 
 REM Secrets live in a private env.bat that is NOT committed.
