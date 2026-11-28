@@ -71,7 +71,7 @@ The app runs with file storage and no Google Safe Browsing until you add setting
 
 **Object-oriented design**
 
-- **Interfaces and polymorphism:** `DetectionRule` (12 rules in `DetectionRules.java`) and `HistoryStore` (`FileHistoryStore`, `MySqlHistoryStore`)
+- **Interfaces and polymorphism:** `DetectionRule` (11 rules plus optional Safe Browsing rule in `DetectionRules.java`) and `HistoryStore` (`FileHistoryStore`, `MySqlHistoryStore`)
 - **Strategy:** `PhishingDetector` runs any list of rules
 - **Observer:** `ScanService` notifies `AlertService` and `Blocklist` through `ScanListener` after each scan
 - **Immutability:** records (`Finding`, `LinkInfo`, `ScanResult`, `HistoryEntry`) and enums (`Severity`, `Dimension`)
