@@ -1,116 +1,168 @@
-# PhishGuard - phishing detection console (plain Java, no frameworks)
+# PhishGuard
 
-Rule-based phishing detector with seven dashboards in light and dark theme woth blue as dark theme . JDK 21 is needed.
+**Paste a suspicious message. Get a verdict, a risk score, and the evidence behind it.**
 
-**Live demo:** https://renewed-stillness-production-99af8ca8.up.railway.app/ (deployed on [Railway](https://railway.com));
+PhishGuard is a rule-based phishing detector with a web console. It is written in plain Java with no frameworks: the JDK's built-in HTTP server, hand-written routing and JSON, and a browser front end in HTML, CSS and JavaScript. It has seven pages, with a light theme and a blue dark theme.
 
+**Live demo:** https://renewed-stillness-production-99af8ca8.up.railway.app/ (hosted on [Railway](https://railway.com))
 
-## Team Ambit Nexus - PIEAS University
+---
+
+## How a scan works
+
+1. You paste an email or message into the scanner.
+2. 12 detection rules inspect it: keywords, links and look-alike domains, sender details, writing style, attachments, link volume and, optionally, Google Safe Browsing.
+3. Each rule adds points and a finding, and the total becomes a risk level and verdict.
+4. The report shows the findings, a risk breakdown, the extracted links and the message with suspicious parts highlighted.
+5. Scans that score 85 or more add their domains to the blocklist automatically.
+
+For example, a link such as `paypal-secure-verify.xyz` scores **High Risk**.
+
+## Why rule-based?
+
+Because of our limited resources (time, budget and API quotas), we chose to build the detection ourselves with transparent rules instead of relying on existing API tools such as VirusTotal. This keeps the project free to run, works without an internet connection, and lets every verdict be explained finding by finding. The only external service is Google Safe Browsing, which is optional and off by default.
+
+## Quick start
+
+You need **JDK 21 or newer** (check with `javac -version`).
+
+| System | Command |
+|---|---|
+| Windows | double-click `run.bat` |
+| Linux / macOS | `./run.sh` |
+
+Then open http://localhost:8081.
+
+The app runs with file storage and no Google Safe Browsing until you add settings. See [Configuration](#configuration).
+
+## The seven pages (`web/`)
+
+| Page | What it shows |
+|---|---|
+| `index.html` | Landing page with live stats, feature cards and how a scan works |
+| `scan.html` | The scanner and forensic report |
+| `dashboard.html` | KPIs, risk gauge, verdict donut, 24h / 7d / 30d trends, attack vectors, top domains, origins, engine internals |
+| `intel.html` | Severity radar, simulated threat map, latest attacks, top brands, detection accuracy, alert pipeline |
+| `history.html` | Searchable, sortable, paged scan history with CSV export |
+| `alerts.html` | Priority queue of alerts with a "Triage next" button and a live heap tree |
+| `domains.html` | Look-alike domain watch, blocklist (trie lookup demo) and allowlist |
+
+## Built with
+
+- **Language:** Java 21, JDK only
+- **Server:** `com.sun.net.httpserver.HttpServer`, with your own `Router`, `Request`, `Response` and `Controllers`
+- **Storage:** tab-separated files by default, or MySQL through plain JDBC (optional)
+- **External service:** Google Safe Browsing Lookup API v4 (optional)
+- **Front end:** HTML, CSS and JavaScript
+- **Hosting:** Docker on Railway
+
+## Computer science inside
+
+**Data structures and algorithms (`src/`)**
+
+| File | Concept | Used for |
+|---|---|---|
+| `MaxHeap.java` | Binary max-heap: heapify O(n), poll O(log n), heap sort | Alert priority queue, top-K lists |
+| `DomainTrie.java` | Trie on reversed domain labels | Blocklist that also covers subdomains, O(labels) lookup |
+| `LruCache.java` | Hash map and linked list | Cache of scan results |
+| `EditDistance.java` | Dynamic programming (Levenshtein) | Typosquatting, such as `paypa1` vs `paypal` |
+| `Blocklist.java` | `HashSet` | Allowlist with O(1) lookup |
+| `StatsService.java` | Fixed time buckets (direct addressing) | Hourly and daily trends |
+
+**Object-oriented design**
+
+- **Interfaces and polymorphism:** `DetectionRule` (12 rules in `DetectionRules.java`) and `HistoryStore` (`FileHistoryStore`, `MySqlHistoryStore`)
+- **Strategy:** `PhishingDetector` runs any list of rules
+- **Observer:** `ScanService` notifies `AlertService` and `Blocklist` through `ScanListener` after each scan
+- **Immutability:** records (`Finding`, `LinkInfo`, `ScanResult`, `HistoryEntry`) and enums (`Severity`, `Dimension`)
+- **Dependency injection:** everything is wired through constructors in `Main`
+
+## API
+
+Every request that is not a `GET` must send the header `X-PG: 1`, which blocks cross-site requests. The server answers only `localhost` and, when deployed, the hosts set by `RAILWAY_PUBLIC_DOMAIN` and `ALLOWED_HOSTS`.
+
+| Area | Endpoints |
+|---|---|
+| Scanning | `POST /api/scan` (raw text), `GET /api/scans/{id}` |
+| History | `GET /api/history`, `DELETE /api/history` |
+| Stats | `GET /api/stats?range=0\|1\|7\|30` |
+| Alerts | `GET /api/alerts`, `POST /api/alerts/next`, `POST /api/alerts/{id}/status` |
+| Domains | `GET /api/domains`, `POST /api/domains/safe`, `DELETE /api/domains/safe` |
+| Blocklist | `GET /api/blocklist`, `POST /api/blocklist`, `DELETE /api/blocklist`, `GET /api/blocklist/check?host=` |
+| Utility | `POST /api/seed?n=36` (sample data), `GET /api/health` |
+
+## Configuration
+
+Settings are read from environment variables only. For local use, copy `.env.example` (Linux/macOS) or `env.bat.example` (Windows) to `.env` or `env.bat` and fill it in. Both private files are git-ignored. Never commit real values.
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Server port. Defaults to 8081. When set, as on Railway, the server binds to `0.0.0.0` |
+| `DB_URL`, `DB_USER`, `DB_PASS` | MySQL connection. Without `DB_URL`, history is stored in `data/history.tsv` |
+| `SB_KEY` | Google Safe Browsing key. Without it, that rule is simply off |
+| `RAILWAY_PUBLIC_DOMAIN` | Set by Railway once a domain is generated. It is added to the allowed hosts |
+| `ALLOWED_HOSTS` | Extra allowed hosts, comma-separated, such as a custom domain |
+
+### MySQL (optional)
+
+1. Run `sql/schema.sql`. The app also creates the `scans` table itself.
+2. Download `mysql-connector-j-*.jar` into `lib/`. The jar is git-ignored.
+3. Set `DB_URL`, `DB_USER` and `DB_PASS`.
+
+If MySQL can't be reached, the app falls back to file storage.
+
+### Google Safe Browsing (optional)
+
+When enabled, the rule **"Listed by Google Safe Browsing"** adds 50 points (Domain Integrity) for every link Google lists as phishing, malware or unwanted software. The code is in `SafeBrowsing.java` and `DetectionRules.SafeBrowsingRule`.
+
+1. In Google Cloud Console, create a project and enable the **Safe Browsing API**.
+2. Create an API key and restrict it to the Safe Browsing API.
+3. Put it in `SB_KEY` in your private `.env` or `env.bat`.
+4. Start the app. The console prints `Google Safe Browsing: on`.
+
+How it behaves:
+
+- A timeout, network error, quota error or odd reply counts as "no information", and the other rules still decide.
+- Results are cached in an `LruCache` (500 links), so a repeated link is not sent twice.
+- **Not listed does not mean safe.** New phishing sites are often not listed yet.
+- **Privacy:** Lookup API v4 sends the full URL to Google. Google's hash-based Update API sends only hash prefixes, which is more private but more complex.
+- **Terms:** free use is for non-commercial projects. Google has been introducing a newer API version, so check the current documentation.
+
+## Tests
+
+Run `run-tests.bat` or `./run-tests.sh`. The tests need no key and no internet, because they use a fake Google reply.
+
+To check the real service, set your key, scan Google's official test URL `http://testsafebrowsing.appspot.com/s/phishing.html`, and look for the Safe Browsing finding.
+
+## Deploy on Railway
+
+There is no Maven or Gradle file, so the `Dockerfile` in the repo root describes the build. It uses JDK 21, compiles `src/*.java` and runs `Main`.
+
+1. Push the project to GitHub, with the `Dockerfile` next to `src/` and `web/`.
+2. On [railway.com](https://railway.com), choose **New Project → Deploy from GitHub repo** and pick this repository.
+3. Under **Variables**, add the settings you need from the table above.
+4. Under **Settings → Networking**, click **Generate Domain**.
+5. Open the link. If the first load shows `403`, redeploy once so `RAILWAY_PUBLIC_DOMAIN` is picked up.
+
+Good to know:
+
+- Without MySQL, history lives in `data/history.tsv` inside the container and **resets on every redeploy**. To keep it, attach a Railway Volume mounted at `/app/data`, or use MySQL.
+- On Railway's free trial the service can stop when the credit or 30 days run out. Open the link before a demo to make sure it is awake.
+- The host check (DNS-rebinding protection) rejects any `Host` header that is not `localhost`, `127.0.0.1` or an allowed host.
+
+## Limits
+
+- Threat-map locations are **simulated** from the domain ending. There is no GeoIP database.
+- Detection is rule-based, so a new kind of attack can slip past until a rule covers it. Due to limited resources we did not integrate threat-intelligence APIs such as VirusTotal, which could be a future improvement.
+
+## Team Ambit Nexus, PIEAS
+
 | Member | Role |
 |---|---|
 | Maham Tanveer Malik | Team Lead. Coordinated the project and the team |
-| Ayesha Sadaf | Web Designer and developer. Designed the entire website (UI and layout) |
-| Imbisat Fatima | Presentation & Design |
-| Tehreem Fatima | PowerPoint, video editing, Design & Reserach |
-| Basma | PowerPoint and video editing & Design |
+| Ayesha Sadaf | Web designer and developer. Designed the entire website (UI and layout) |
+| Imbisat Fatima | Presentation and design |
+| Tehreem Fatima | PowerPoint, video editing, design and research |
+| Basma | PowerPoint, video editing and design |
 
-The design was discussed with the whole team.
-Institution: PIEAS (Pakistan Institute of Engineering and Applied Sciences) University.
-
-## Run locally
-1. Install JDK 21 or newer (`javac -version`).
-2. Windows: double-click `run.bat`  |  Linux/macOS: `./run.sh`
-3. Open http://localhost:8081.
-
-Your old `data/history.tsv` is upgraded automatically on first start (a copy of the new format replaces it).
-
-## Deploy on Railway
-PhishGuard is deployed on Railway from this GitHub repository. There is no Maven or Gradle file, so the build is described by the `Dockerfile` in the repo root (JDK 21: it compiles `src/*.java` and runs `Main`).
-
-1. Push the project to GitHub. The `Dockerfile` must be in the repo root, next to `src/` and `web/`.
-2. On [railway.com](https://railway.com): **New Project -> Deploy from GitHub repo** and pick this repository. Railway detects the `Dockerfile` and builds it.
-3. Open the service: **Variables**, then add the settings you need (table below). Never commit them to GitHub.
-4. **Settings -> Networking -> Generate Domain** to get the public link.
-5. Open the link. If the first load shows `403`, redeploy once so `RAILWAY_PUBLIC_DOMAIN` is picked up.
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `PORT` | No | Set by Railway automatically; the server reads it and binds to `0.0.0.0` when it is set |
-| `RAILWAY_PUBLIC_DOMAIN` | No | Set by Railway once a domain is generated; added to the allowed hosts |
-| `ALLOWED_HOSTS` | No | Extra allowed hosts, comma-separated (for example a custom domain) |
-| `SB_KEY` | No | Google Safe Browsing key; the extra rule is off without it |
-| `DB_URL`, `DB_USER`, `DB_PASS` | No | MySQL connection; without `DB_URL` the app stores history in a file |
-
-Notes for the deployed version:
-- Without MySQL, scan history is stored in `data/history.tsv` inside the container and is **reset on every redeploy**. For persistence attach a Railway Volume mounted at `/app/data`, or use MySQL.
-- On Railway's free trial the service can stop when the trial credit or 30 days run out. Open the link before a demo to make sure it is awake.
-- The host check (DNS-rebinding protection) still rejects any `Host` header that is not `localhost`, `127.0.0.1` or an allowed host above.
-
-## Pages (`web/`)
-| Page | What it shows |
-|---|---|
-| `index.html` | Landing page: hero, live stats, feature cards, how a scan works |
-| `dashboard.html` | KPIs, risk gauge, verdict donut, 24h/7d/30d trend, attack vectors, top domains, origins, engine internals |
-| `intel.html` | Severity radar, simulated threat map, latest attacks, top brands, trends, detection accuracy, alert pipeline rings |
-| `scan.html` | Scanner + forensic report (risk level, findings, risk breakdown, links, highlighted message, actions) |
-| `history.html` | Searchable, sortable, paged scan history with CSV export |
-| `alerts.html` | Priority queue ordered by a max-heap, "Triage next", live heap tree |
-| `domains.html` | Look-alike domain watch, blocklist (trie lookup demo), allowlist |
-
-## Data structures and algorithms (`src/`)
-| Where | Concept | Used for |
-|---|---|---|
-| `MaxHeap.java` | Binary max-heap, heapify O(n), poll O(log n), heap sort | Alert priority queue, top-K lists |
-| `DomainTrie.java` | Trie on reversed domain labels | Blocklist: covers subdomains, O(labels) lookup |
-| `LruCache.java` | Hash map + linked list (LRU) | Cache of scan results |
-| `EditDistance.java` | Dynamic programming (Levenshtein) | Typosquatting (paypai / paypa1 vs paypal) |
-| `Blocklist.java` | HashSet | Allowlist, O(1) |
-| `StatsService.java` | Fixed time buckets (direct addressing) | Hourly / daily trends |
-
-## OOP concepts
-- **Interface + polymorphism**: `DetectionRule` (12 rules in `DetectionRules.java`), `HistoryStore` (`FileHistoryStore`, `MySqlHistoryStore`)
-- **Strategy**: `PhishingDetector` runs any list of rules
-- **Observer**: `ScanListener` is implemented by `AlertService` and `Blocklist`; `ScanService` notifies them after each scan
-- **Encapsulation / immutability**: records (`Finding`, `LinkInfo`, `ScanResult`, `HistoryEntry`), enums (`Severity`, `Dimension`)
-- **Dependency injection**: everything is wired by constructors in `Main`
-- **Router / controller split**: `Router`, `Request`, `Response`, `Controllers`
-
-## API
-`POST /api/scan` (raw text) - `GET /api/scans/{id}` - `GET|DELETE /api/history` - `GET /api/stats?range=0|1|7|30`
-`GET /api/alerts` - `POST /api/alerts/next` - `POST /api/alerts/{id}/status` - `GET /api/domains`
-`GET|POST|DELETE /api/blocklist` - `GET /api/blocklist/check?host=` - `POST|DELETE /api/domains/safe`
-`POST /api/seed?n=36` - `GET /api/health`
-Every non-GET request must send the header `X-PG: 1` (blocks cross-site requests). The server only answers `localhost` and, when deployed, the host set by `RAILWAY_PUBLIC_DOMAIN` / `ALLOWED_HOSTS`.
-
-## Notes
-- Threat-map locations are **simulated** from the domain ending (no GeoIP database).
-- URL signals are no longer capped at 50/60 points, so a link like `paypal-secure-verify.xyz` now scores High Risk instead of Suspicious.
-- Domains from scans scoring 85+ are added to the blocklist automatically (`data/lists.tsv`); unblock them on the Domains page.
-
-## MySQL (optional)
-Run `sql/schema.sql`, put `mysql-connector-j-*.jar` in `lib/`, put `DB_URL`, `DB_USER`, `DB_PASS` in your private `env.bat` (Windows) or `.env` (Linux/macOS), copied from the `*.example` files. Never hard-code the password. If MySQL can't be reached the app falls back to file storage. History now uses the new `scans` table.
-
-## Google Safe Browsing (optional)
-Adds one rule, **"Listed by Google Safe Browsing"** (+50 points, Domain Integrity), for every link Google lists as phishing (`SOCIAL_ENGINEERING`), malware or unwanted software. Code: `SafeBrowsing.java` (client + cache) and `DetectionRules.SafeBrowsingRule`.
-
-Setup:
-1. In Google Cloud Console create a project and enable the **Safe Browsing API**.
-2. Create an API key (restrict it to the Safe Browsing API).
-3. Set it as an environment variable, like `DB_PASS`: put `SB_KEY` in your private `env.bat` / `.env`. Never hard-code the key or commit it.
-4. Start the app. The console prints `Google Safe Browsing: on`.
-
-Behaviour:
-- No key set: the rule is not added and the app works exactly as before.
-- Timeout, network error, quota error or odd reply: treated as "no information"; the other rules still decide.
-- Results are cached in an `LruCache` (500 links), so a repeated link is not sent twice. Scan results are cached too.
-- **Not listed does not mean safe.** New phishing sites are often not listed yet, so the other rules stay important.
-- **Privacy:** this API version (Lookup API v4) sends the full URL to Google. Google also offers a hash-based version (Update API) that sends only hash prefixes: more private, but more complex. Mention this in the report.
-- **Terms:** free use is for non-commercial projects. Google has been introducing a newer API version, so check the current documentation.
-
-Tests (no key or internet needed; uses a fake Google reply): run `run-tests.bat` / `./run-tests.sh`.
-Real check: with your key set, scan Google's official test URL `http://testsafebrowsing.appspot.com/s/phishing.html` and look for the new finding.
-
-## Keeping secrets out of GitHub
-- `DB_PASS`, `SB_KEY` and the other settings are read from environment variables only (`Main.java`, `SafeBrowsing.java`).
-- `run.bat` / `run.sh` load them from a private `env.bat` / `.env`. Copy `env.bat.example` or `.env.example`, fill it in, and never commit it (both are in `.gitignore`).
-- `data/` (scan history) and the MySQL jar are git-ignored too. Download `mysql-connector-j-*.jar` into `lib/`.
+The design was discussed with the whole team. Institution: PIEAS (Pakistan Institute of Engineering and Applied Sciences), Islamabad.
