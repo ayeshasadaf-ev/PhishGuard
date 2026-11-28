@@ -11,7 +11,7 @@ PhishGuard is a rule-based phishing detector with a web console. It is written i
 ## How a scan works
 
 1. You paste an email or message into the scanner.
-2.11 rules plus an optional Safe Browsing rule inspect it: keywords, links and look-alike domains, sender details, writing style, attachments, link volume and, optionally, Google Safe Browsing.
+2. 11 rules plus an optional Safe Browsing rule inspect it: keywords, links and look-alike domains, sender details, writing style, attachments, link volume and, optionally, Google Safe Browsing.
 3. Each rule adds points and a finding, and the total becomes a risk level and verdict.
 4. The report shows the findings, a risk breakdown, the extracted links and the message with suspicious parts highlighted.
 5. Scans that score 85 or more add their domains to the blocklist automatically.
