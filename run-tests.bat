@@ -1,5 +1,5 @@
 ./run.bat@echo off
-REM Compile and run the Safe Browsing tests (fake Google reply, no key needed). Requires JDK 17+ on PATH.
+REM Compile and run the Safe Browsing tests (fake Google reply, no key needed). Requires JDK 21+ on PATH.
 if not exist out mkdir out
 if not exist test-out mkdir test-out
 javac -d out src\*.java
