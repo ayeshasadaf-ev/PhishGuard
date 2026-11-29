@@ -5,6 +5,7 @@
 PhishGuard is a rule-based phishing detector with a web console. It is written in plain Java with no frameworks: the JDK's built-in HTTP server, hand-written routing and JSON, and a browser front end in HTML, CSS and JavaScript. It has seven pages, with a light theme and a blue dark theme.
 
 **Live demo:** https://renewed-stillness-production-99af8ca8.up.railway.app/ (hosted on [Railway](https://railway.com))
+**Demo Video:** https://youtu.be/Q-X1znP78YE?si=xyfi9UAZPmxPe4Pm on YouTube(hosted on [Youtube.com](https://www.youtube.com/))
 
 ---
 
